@@ -247,24 +247,47 @@
       opacity: .5;
       pointer-events: none;
     }
+    .nikah-chips-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 20px 0 10px;
+    }
+    /* Pil pintas: grid 2 kolom, lebar & tinggi seragam supaya rapi. */
     .nikah-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .nikah-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 52px;
+      min-width: 0;
+      padding: 8px 12px 8px 16px;
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.25;
       color: var(--wine);
-      background: var(--blush);
-      border-radius: 999px;
-      padding: 8px 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
       box-shadow: var(--clay-shadow-out-sm);
       transition: transform .2s ease, box-shadow .2s ease;
     }
+    .nikah-chip span { min-width: 0; overflow-wrap: break-word; }
+    .nikah-chip .icon {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      color: var(--rose-soft);
+    }
     .nikah-chip:active {
-      transform: scale(.96);
+      transform: scale(.97);
       box-shadow: var(--clay-shadow-in);
     }
 
@@ -387,19 +410,6 @@
           <p class="nikah-stat__caption" :class="{ 'nikah-note-soft': budget.plafonKosong }" x-text="budget.plafonText"></p>
         </article>
 
-        <!-- Tamu -->
-        <article class="clay-card nikah-stat nikah-static">
-          <div class="nikah-stat__head">
-            <p class="nikah-stat__title">Tamu</p>
-          </div>
-          <p class="nikah-stat__value"><span x-text="tamu.total"></span> <span style="font-size:14px;font-family:var(--font-body);font-weight:700;color:var(--ink-soft);">orang</span></p>
-          <p class="nikah-stat__caption">
-            Dido <strong x-text="tamu.dido"></strong> · Novi <strong x-text="tamu.novi"></strong><br>
-            Bersama <strong x-text="tamu.bersama"></strong>
-          </p>
-          <p class="nikah-stat__caption" x-show="tamu.extra" x-text="tamu.extra"></p>
-        </article>
-
         <!-- Dokumen -->
         <article class="clay-card nikah-stat nikah-static">
           <div class="nikah-stat__head">
@@ -411,6 +421,19 @@
             <div class="nikah-progress__fill" :style="{ width: (dokumen.percent ?? 0) + '%' }"></div>
           </div>
           <p class="nikah-stat__caption" x-text="dokumen.caption"></p>
+        </article>
+
+        <!-- Seserahan & mahar -->
+        <article class="clay-card nikah-stat nikah-static">
+          <div class="nikah-stat__head">
+            <p class="nikah-stat__title">Seserahan</p>
+          </div>
+          <p class="nikah-stat__value" x-text="seserahan.percentText"></p>
+          <div class="nikah-progress" role="progressbar" aria-label="Progres seserahan"
+               aria-valuemin="0" aria-valuemax="100" :aria-valuenow="seserahan.percent ?? 0">
+            <div class="nikah-progress__fill" :style="{ width: (seserahan.percent ?? 0) + '%' }"></div>
+          </div>
+          <p class="nikah-stat__caption" x-text="seserahan.caption"></p>
         </article>
       </div>
 
@@ -447,11 +470,17 @@
       </a>
 
       <!-- 5. Chip pintas per tab -->
-      <nav class="nikah-chips" aria-label="Tab wedding planner" x-show="tabs.length > 0">
-        <template x-for="tab in tabs" :key="tab.key">
-          <a class="nikah-chip" :href="tab.href" target="_blank" rel="noopener" x-text="tab.name"></a>
-        </template>
-      </nav>
+      <div x-show="tabs.length > 0">
+        <p class="nikah-chips-label">Langsung ke bagian</p>
+        <nav class="nikah-chips" aria-label="Tab wedding planner">
+          <template x-for="tab in tabs" :key="tab.key">
+            <a class="nikah-chip" :href="tab.href" target="_blank" rel="noopener">
+              <span x-text="tab.name"></span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </a>
+          </template>
+        </nav>
+      </div>
     </div>
   </main>
 

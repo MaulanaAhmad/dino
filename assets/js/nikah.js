@@ -323,22 +323,6 @@ document.addEventListener('alpine:init', () => {
       };
     },
 
-    get tamu() {
-      const t = this.section('tamu');
-      const hadir = toNum(t.hadir);
-      const porsi = toNum(t.porsi);
-      const extras = [];
-      if (hadir !== null) extras.push(`${fmtInt(hadir)} hadir`);
-      if (porsi !== null) extras.push(`${fmtInt(porsi)} porsi`);
-      return {
-        total: fmtInt(t.total),
-        dido: fmtInt(t.dido),
-        novi: fmtInt(t.novi),
-        bersama: fmtInt(t.bersama),
-        extra: extras.join(' · '),
-      };
-    },
-
     get dokumen() {
       const d = this.section('dokumen');
       const percent = toPercent(d.progress);
@@ -346,6 +330,21 @@ document.addEventListener('alpine:init', () => {
         percent,
         percentText: percent === null ? '–' : `${percent}%`,
         caption: `${fmtInt(d.selesai)} dari ${fmtInt(d.berlaku)} berkas`,
+      };
+    },
+
+    get seserahan() {
+      const percent = toPercent(this.section('seserahan').progress);
+      let caption = 'Belum ada data';
+      if (percent !== null) {
+        if (percent >= 100) caption = 'Sudah lengkap 🤍';
+        else if (percent === 0) caption = 'Belum mulai disiapkan';
+        else caption = 'Sedang disiapkan';
+      }
+      return {
+        percent,
+        percentText: percent === null ? '–' : `${percent}%`,
+        caption,
       };
     },
 
