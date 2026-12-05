@@ -28,7 +28,7 @@ Web app PWA privat untuk Dido & Novi. Static site (HTML + Alpine.js + Supabase),
 | [kalender.html](kalender.html) | Linimasa dua arah: rencana (`places.visit_date`) + kenangan (`moments.moment_date`) + hari jadi tahunan. Titik berwarna per jenis, ringkasan bulan, tombol "kembali ke bulan ini", dan tanggal kosong menawarkan tambah rencana |
 | [cerita.html](cerita.html) | Timeline foto dikelompokkan per bulan: foto tampil utuh (tidak dipotong) & bisa diketuk untuk lihat penuh, caption, tanggal, edit, hapus, dan reaction yang menunjukkan siapa yang suka |
 | [wishlist.html](wishlist.html) | Tab **Tempat**: CRUD wisata/kuliner (nama, kategori, siapa, lokasi, rencana tanggal, catatan). Tab **Film**: watchlist movie/series (judul, genre, siapa, platform, rencana nonton) |
-| [nikah.html](nikah.html) | Dashboard ringkas *read-only* dari Google Sheet: hitung mundur H-xxx, kartu Checklist/Budget/Tamu/Dokumen, jatuh tempo 30 hari, tombol "Buka Wedding Planner" + chip per tab sheet. Data terakhir disimpan untuk mode offline. Tanpa Supabase |
+| [nikah.html](nikah.html) | Dashboard ringkas *read-only* dari Google Sheet: hitung mundur H-xxx, kartu Checklist/Budget/Dokumen/Seserahan, jatuh tempo 30 hari, tombol "Buka Wedding Planner" + chip per tab sheet. Data terakhir disimpan untuk mode offline. Tanpa Supabase |
 
 ## Struktur file
 
