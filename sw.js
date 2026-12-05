@@ -5,7 +5,7 @@
    supaya aman di subfolder GitHub Pages (/repo/).
    ========================================================================== */
 
-const CACHE_VERSION = 'v33';
+const CACHE_VERSION = 'v34';
 const CACHE_NAME = `impian-kita-shell-${CACHE_VERSION}`;
 
 // Path relatif terhadap sw.js (di root situs/subfolder).
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './assets/js/kalender.js',
   './assets/js/cerita.js',
   './assets/js/beranda.js',
+  './assets/js/nikah.js',
   './assets/img/icon-192.png',
   './assets/img/icon-512.png',
   './assets/img/icon-192-maskable.png',
@@ -57,6 +58,9 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// Host yang selalu langsung ke jaringan, tidak pernah dari/ke cache.
+const NETWORK_ONLY_HOSTS = ['script.google.com', 'script.googleusercontent.com'];
+
 function isSameOrigin(url) {
   return url.origin === self.location.origin;
 }
@@ -66,6 +70,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Ringkasan wedding planner (Apps Script) -> network only. Sengaja TIDAK
+  // memanggil respondWith: browser yang menangani request ini apa adanya,
+  // tanpa cache dan tanpa fallback. Data lama disimpan sendiri oleh nikah.js
+  // di localStorage.
+  if (NETWORK_ONLY_HOSTS.includes(url.hostname)) return;
 
   // Data dinamis (Supabase & API eksternal lain) -> network-first, tidak dicache.
   if (!isSameOrigin(url)) {
