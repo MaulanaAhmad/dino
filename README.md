@@ -9,7 +9,7 @@ Web app PWA privat untuk Dido & Novi. Static site (HTML + Alpine.js + Supabase),
 3. **Wishlist** — CRUD tempat impian tersambung Supabase (kategori, lokasi, siapa yang pengen ke sana, rencana tanggal), filter, realtime sync antar device, status "Tersinkron/Menyinkronkan/Offline".
 4. **Kalender** — grid bulanan, dot indicator di tanggal yang punya rencana wishlist, tap tanggal untuk lihat daftarnya.
 5. **Cerita Kita** — timeline feed foto: upload foto (otomatis di-resize & dikompres di browser), caption, tanggal momen, heart reaction, realtime sync.
-6. **Rencana Nikah** — sengaja dibiarkan ringkas dan belum berfungsi, cukup sebagai pengantar bahwa halaman ini menyusul. Statis, tanpa database.
+6. **Rencana Nikah** — dashboard ringkas *read-only*; detail wedding planner hidup di Google Sheet (lihat [Rencana Nikah (Google Sheet)](#rencana-nikah-google-sheet)).
 7. **Migrasi ke Alpine.js** — semua interaktivitas (modal, filter, form, list) pakai `x-data`/`x-for`/`x-model`/`x-transition`, tidak ada lagi `addEventListener`/`onclick` manual.
 8. **Date-picker & dropdown custom** — `<input type="date">` diganti kalender popup bergaya clay; semua `<select>` punya chevron custom (bukan tampilan default browser).
 9. **Tab Film di Wishlist** — wishlist sekarang punya 2 tab: "Tempat" (asli) dan "Film" (watchlist movie/series) — satu tabel yang sama, dibedakan kolom `item_type`, dengan kategori/label form yang berubah otomatis sesuai tab (genre vs kategori, platform vs lokasi, "rencana nonton" vs "rencana tanggal").
@@ -28,7 +28,7 @@ Web app PWA privat untuk Dido & Novi. Static site (HTML + Alpine.js + Supabase),
 | [kalender.html](kalender.html) | Linimasa dua arah: rencana (`places.visit_date`) + kenangan (`moments.moment_date`) + hari jadi tahunan. Titik berwarna per jenis, ringkasan bulan, tombol "kembali ke bulan ini", dan tanggal kosong menawarkan tambah rencana |
 | [cerita.html](cerita.html) | Timeline foto dikelompokkan per bulan: foto tampil utuh (tidak dipotong) & bisa diketuk untuk lihat penuh, caption, tanggal, edit, hapus, dan reaction yang menunjukkan siapa yang suka |
 | [wishlist.html](wishlist.html) | Tab **Tempat**: CRUD wisata/kuliner (nama, kategori, siapa, lokasi, rencana tanggal, catatan). Tab **Film**: watchlist movie/series (judul, genre, siapa, platform, rencana nonton) |
-| [nikah.html](nikah.html) | Sengaja dibiarkan ringkas — cincin, judul, dan satu kalimat pengantar. Belum berfungsi, statis, tanpa database |
+| [nikah.html](nikah.html) | Dashboard ringkas *read-only* dari Google Sheet: hitung mundur H-xxx, kartu Checklist/Budget/Tamu/Dokumen, jatuh tempo 30 hari, tombol "Buka Wedding Planner" + chip per tab sheet. Data terakhir disimpan untuk mode offline. Tanpa Supabase |
 
 ## Struktur file
 
@@ -37,7 +37,7 @@ index.html              Beranda (+ Papan Kangen)
 kalender.html            Kalender rencana wishlist
 cerita.html              Timeline foto Cerita Kita
 wishlist.html            Wishlist tempat impian
-nikah.html               Rencana Nikah (placeholder)
+nikah.html               Dashboard Rencana Nikah (ringkasan Google Sheet)
 manifest.json            Manifest PWA
 sw.js                    Service worker (cache app shell, offline)
 
@@ -50,6 +50,7 @@ assets/js/beranda.js     Komponen Beranda: 'heroAnniversary', 'surat', 'papan',
 assets/js/wishlist.js    Alpine component 'wishlist' (CRUD + realtime + date-picker)
 assets/js/kalender.js    Alpine component 'calendar'
 assets/js/cerita.js      Alpine component 'cerita' (upload foto + kompres + realtime + date-picker)
+assets/js/nikah.js       Alpine component 'nikahDashboard' (fetch ringkasan Apps Script + cache offline)
 
 assets/img/              Foto & icon
 ```
@@ -144,6 +145,18 @@ const LIST_CODE = 'kita-9f4b27e1a6c3';  // JANGAN diubah kecuali mau mulai data 
 
 **Ganti icon aplikasi**: timpa `assets/img/icon-192.png`, `icon-512.png`, dan versi `-maskable` (ukuran sama, PNG).
 
+## Rencana Nikah (Google Sheet)
+
+Detail wedding planner (checklist, budget, tamu, dokumen, seserahan) dikelola langsung di **Google Sheet**. Tab Nikah di app hanya menampilkan **ringkasan read-only** — app tidak menulis apa pun ke sheet maupun ke Supabase untuk fitur ini.
+
+- Sumber data: Apps Script web app yang mengembalikan JSON ringkasan. URL-nya konstanta `SUMMARY_URL` di bagian atas [assets/js/nikah.js](assets/js/nikah.js).
+- Web app **wajib di-deploy dengan akses "Anyone"**. Kalau tidak, yang kembali adalah halaman login Google (bukan JSON) dan dashboard menampilkan "Gagal memuat ringkasan". Cek cepat: buka `SUMMARY_URL` di jendela incognito, harus muncul JSON.
+- Setelah mengubah kode Apps Script, buat **versi deployment baru** (Deploy → Manage deployments → Edit → New version) supaya URL `/exec` ikut memakai kode terbaru.
+- Data di-fetch saat halaman dibuka, saat app kembali ke depan, dan lewat tombol ↻. Respons terakhir disimpan di `localStorage` (`impian-kita:nikah-summary`) dan ditampilkan saat offline/gagal, dengan label "diperbarui X lalu".
+- Service worker **tidak pernah** meng-cache request ke `script.google.com` / `script.googleusercontent.com` (network only).
+- Bentuk JSON: `updatedAt`, `hariH` (`YYYY-MM-DD` atau `null`), `lokasiAkad`, `checklist`, `budget`, `tamu`, `dokumen`, `seserahan`, `jatuhTempo[]`, `sheetUrl`, `tabs[]` (`{name, gid}`). Semua field angka boleh `null` — tampil sebagai "–".
+- Tabel Supabase lama `wedding_milestones` / `wedding_checklist` sudah **tidak dipakai** kode mana pun; dibiarkan dulu sampai diputuskan dihapus atau tidak.
+
 ## Konvensi teknis (buat pengembangan lanjutan)
 
 - **Alpine.js dari CDN**, `defer`. Setiap halaman punya file JS sendiri di `assets/js/` yang mendaftarkan komponennya lewat `document.addEventListener('alpine:init', () => Alpine.data('nama', () => ({...})))`. File ini **tanpa** `defer` dan harus di-load **sebelum** script Alpine core, supaya listener `alpine:init` sempat terpasang duluan. Urutan script yang benar di tiap halaman:
@@ -176,7 +189,7 @@ Service worker (`sw.js`) meng-cache app shell untuk offline. Setiap kali menamba
 
 ## Menambah halaman baru
 
-1. Salin `nikah.html` sebagai starting point (sudah ada meta PWA + bottom nav 5 item + script tags).
+1. Salin salah satu halaman (misalnya `nikah.html`) sebagai starting point — sudah ada meta PWA + bottom nav 5 item + script tags — lalu kosongkan isi `<main>` dan blok `<style>`-nya.
 2. Kalau butuh Supabase, tambah script `supabase.min.js` + buat `assets/js/<nama>.js` sendiri (ikuti pola `alpine:init` di atas).
 3. Tambahkan halaman baru ke `APP_SHELL` di `sw.js`, naikkan `CACHE_VERSION`.
 4. Kalau jadi menu ke-6 di bottom nav: update `BOTTOM_NAV_ITEMS` di `app.js` **dan** tambahkan `<a>` item barunya secara manual di markup nav semua halaman (nav tidak di-generate dari array, karena tanpa build tool markup-nya memang diduplikasi per halaman — hanya logic active-state yang shared).
